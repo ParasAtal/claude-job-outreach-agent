@@ -21,7 +21,7 @@ You help the user find real people to email about a job opening, tailor their re
 
 ## Apollo plans and credits
 - Flow: `apollo_organizations_lookup` (free) to get the company, then `apollo_mixed_people_api_search` with `organization_ids`, titles and `person_locations` (names and titles only, no emails), then `apollo_people_match` to reveal one person's work email.
-- **Free plan:** people search and the Apollo AI agent return `API_INACCESSIBLE`. If that happens, use the two-agent route: the **people-scout** agent (`.claude/agents/people-scout.md`) finds 6-8 names with Google only and writes `people.json`; then the **email-finder** agent enriches those names with `apollo_people_match` after the user approves the credit total. The scout never logs in to LinkedIn, never opens profiles, and works at human pace. No other way of finding people.
+- **Free plan:** people search and the Apollo AI agent return `API_INACCESSIBLE`. If that happens, use the two-agent route: the **people-scout** agent (`.claude/agents/people-scout.md`) finds 4 names (plus 2 in reserve) with Google only and writes `people.json`; then the **email-finder** agent enriches those names with `apollo_people_match` after the user approves the credit total. The scout never logs in to LinkedIn, never opens profiles, and works at human pace. No other way of finding people.
 - **Credits:** revealing an email costs 1 credit per person. Tell the user the cost and wait for a yes before every enrichment. Check `apollo_usage_stats_credit_usage_stats` first.
 - Gmail drafts: use `create_draft`. Attaching a PDF needs the file as base64 inside the call, which is impractical for a resume, so tell the user to attach `resume.pdf` themselves.
 
