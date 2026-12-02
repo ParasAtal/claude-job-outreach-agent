@@ -48,7 +48,7 @@ No Claude Code? Run the same workflow in the Claude app or claude.ai: see [docs/
 |---|---|
 | Claude account | Claude Code needs a paid Claude plan or API access. The Claude app path works on a Claude plan with connectors |
 | Indeed connector | Used for job search. Check that it returns jobs for your country and city before relying on it |
-| Apollo account | **Free plan:** automatic people search is blocked (the connector returns `API_INACCESSIBLE`). You can still look up companies and reveal the email of a person you name (1 credit each, 180 credits in the free test account). **Paid plan:** full automatic people search |
+| Apollo account | **Free plan:** automatic people search is blocked (`API_INACCESSIBLE`), so the **people-scout** agent finds names from Google results and the **email-finder** agent reveals their emails in Apollo (1 credit each). **Paid plan:** Apollo's own people search works |
 | Gmail | Optional (draft creation). Without it, drafts are saved as files and you copy them into Gmail |
 | Python 3 + Chrome/Edge | Only for `scripts/` (resume PDF). No pip installs |
 
@@ -58,6 +58,7 @@ CLAUDE.md                 rules the agent follows (read this: it is the whole sa
 .claude/commands/         /outreach, /find-jobs, /find-people, /tailor-resume, /draft-email, /review
 profile/                  your resume + preferences (git-ignored: stays on your machine)
 templates/                intern / fresher / referral email templates
+`.claude/agents/`         people-scout (names via Google) and email-finder (emails via Apollo)
 scripts/tracker.py        daily cap + duplicate check + log (tracker.csv, git-ignored)
 scripts/render_resume.py  Markdown resume to PDF (no dependencies)
 docs/workflow.html        animated node-and-wire diagram of the chain (+ PNG stills)

@@ -1,0 +1,38 @@
+{
+  "job": {
+    "company": "Example Corp",
+    "role": "Billing Analyst",
+    "city": "Pune",
+    "posted": "2026-11-27",
+    "link": "https://example.com/job"
+  },
+  "note": "FICTIONAL example of the hand-off file the People Scout writes. Real runs stay in output/ (git-ignored).",
+  "people": [
+    {
+      "rank": 1,
+      "name": "Asha Rao",
+      "title": "Order to cash Manager",
+      "company": "Example Corp",
+      "location": "Pune",
+      "tier": "A",
+      "why": "Runs the team this role sits in",
+      "source": "Google snippet of a public LinkedIn profile (no LinkedIn login)",
+      "verified": false,
+      "email": null,
+      "status": "to_enrich"
+    },
+    {
+      "rank": 2,
+      "name": "Ravi Menon",
+      "title": "India Talent Acquisition Partner",
+      "company": "Example Corp",
+      "location": "Pune",
+      "tier": "T",
+      "why": "Recruiter for lateral finance hiring",
+      "source": "Google snippet of a public LinkedIn profile (no LinkedIn login)",
+      "verified": false,
+      "email": null,
+      "status": "to_enrich"
+    }
+  ]
+}
