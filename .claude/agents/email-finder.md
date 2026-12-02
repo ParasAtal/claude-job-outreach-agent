@@ -6,6 +6,7 @@ tools: Bash, Read, Write
 
 You turn a `people.json` list into emails.
 
+0. **Free plan check:** if `apollo_people_match` or `apollo_people_bulk_match` returns `API_INACCESSIBLE`, stop calling Apollo. Switch to manual reveal: print the names with company, ask the user to reveal each email in Apollo's web app (their own credits), and paste the emails back. Then go to step 7. Never drive Apollo's web app yourself.
 1. Read `people.json`. Only people with `status: "to_enrich"` (at most 4 per job) are enriched. `reserve` people are used only if a primary person has no email, and only after the user says yes.
 2. **Saved emails first:** for each person run `python3 scripts/contacts.py get "<name>" "<company>"`. If CACHED, use it and skip Apollo (no credit).
 3. **Credit guard:** call `apollo_usage_stats_credit_usage_stats` and read `lead_credit.left_over` and the cycle end date. If left_over is 30 or less, warn the user plainly with the number and the date credits reset. If left_over is 0, or less than the people to enrich, stop. Offer: (a) wait for the reset date, (b) upgrade the Apollo plan, (c) enrich fewer people, (d) use saved emails only, (e) try a different email-finder service on its own free tier (check its limits and terms first). Never suggest creating extra accounts or rotating accounts to get more free credits: that is commonly against a provider's terms.

@@ -48,7 +48,7 @@ No Claude Code? Run the same workflow in the Claude app or claude.ai: see [docs/
 |---|---|
 | Claude account | Claude Code needs a paid Claude plan or API access. The Claude app path works on a Claude plan with connectors |
 | Indeed connector | Used for job search. Check that it returns jobs for your country and city before relying on it |
-| Apollo account | **Free plan:** automatic people search is blocked (`API_INACCESSIBLE`), so the **people-scout** agent finds names from Google results and the **email-finder** agent reveals their emails in Apollo (1 credit each, max 4 people per job, saved emails are reused, and a warning appears at 30 credits left). **Paid plan:** Apollo's own people search works |
+| Apollo account | **Free plan:** the Apollo connector blocks people search, email reveal and the Apollo AI agent (`API_INACCESSIBLE`, checked 2 Dec 2026). The **people-scout** agent still finds names from Google, and you reveal each email by hand in Apollo's web app, then paste it to the agent. **Paid plan:** email reveal through the connector should work (1 credit each, max 4 people per job, warning at 30 credits left); untested here |
 | Gmail | Optional (draft creation). Without it, drafts are saved as files and you copy them into Gmail |
 | Python 3 + Chrome/Edge | Only for `scripts/` (resume PDF). No pip installs |
 
@@ -76,7 +76,7 @@ output/                   everything the agent produces (git-ignored)
 ## Status
 Tested end to end on 2 Dec 2026 with a fictional-recipient stand-in:
 - Indeed search for Pune (India) works; the experience filter needs `get_job_details`.
-- Apollo company lookup works; automatic people search needs a paid plan (see above).
+- Apollo company lookup works. On the free plan, people search and email reveal are blocked in the connector (see above).
 - Resume tailoring, one-page PDF, Gmail draft creation and the tracker all work. Nothing was sent.
 - Attach `resume.pdf` to the Gmail draft yourself.
 
