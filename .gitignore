@@ -1,0 +1,10 @@
+# Personal data never goes to GitHub
+profile/resume.md
+profile/preferences.md
+output/*
+!output/.gitkeep
+tracker.csv
+.env
+*.pdf
+.DS_Store
+__pycache__/

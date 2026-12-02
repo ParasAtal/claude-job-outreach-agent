@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Claude Job Outreach Agent: workflow demo</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  html, body { margin: 0; height: 100%; background: #0e1014; overflow: hidden; }
+  svg { display: block; width: 100vw; height: 100vh; font-family: -apple-system, "SF Pro Display", "Helvetica Neue", Arial, sans-serif; }
+  .mono { font-family: "SF Mono", Menlo, Consolas, monospace; }
+</style>
+</head>
+<body>
+<svg id="stage" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet"></svg>
+<script>
+/* Workflow demo: nodes + wires, animated like a workflow-builder canvas.
+   Not a runtime. It visualises the chain in CLAUDE.md with fictional data.
+   URL options: ?layout=portrait|landscape   ?static=1 (final frame, for screenshots)
+   URL ?t=5.5 freezes at that second. Keys: space = pause/resume, click = restart. window.setTime(t) renders any moment (0-16 s). */
+
+const C = { trigger: "#f5a524", ai: "#d97757", connector: "#4ea1ff", script: "#3ecf8e", human: "#c792ea", stop: "#ff5d5d" };
+const TYPE_LABEL = { trigger: "Trigger", ai: "Claude (AI)", connector: "Connector", script: "Script", human: "Human" };
+const GLYPH = { trigger: "▶", ai: "✦", connector: "⇄", script: "{ }", human: "☛" };
+
+const NODES = [
+  { id: "search", type: "connector", title: "Search jobs",     sub: "Indeed: title, years, city",    out: "9 found · 4 match you" },
+  { id: "parse",  type: "ai",        title: "Job Parser",      sub: "Claude reads the job",          out: "5 skills · Hyderabad" },
+  { id: "people", type: "connector", title: "Find People",     sub: "Apollo connector",              out: "4 people · 3 emails" },
+  { id: "safe",   type: "script",    title: "Safety Check",    sub: "tracker.py: cap + duplicates",  out: "OK · 3 / 15 today" },
+  { id: "tailor", type: "ai",        title: "Resume Tailor",   sub: "Claude: truthful rewrite",      out: "6 bullets · 2 gaps" },
+  { id: "pdf",    type: "script",    title: "Render PDF",      sub: "render_resume.py",              out: "resume.pdf ready" },
+  { id: "write",  type: "ai",        title: "Email Writer",    sub: "Claude: template + proof", out: "3 drafts · < 120 words" },
+  { id: "gmail",  type: "connector", title: "Gmail Drafts",    sub: "Gmail connector: drafts only",  out: "3 drafts saved" },
+  { id: "you",    type: "human",     title: "YOU: Review & Send", sub: "read · attach · press send", out: "Claude never sends" },
+];
+const PASTE = { id: "paste", type: "trigger", title: "Paste a link", sub: "or paste the job text" };
+const STOP = { id: "stop", type: "stop", title: "Stop", sub: "cap hit or duplicate" };
+
+const LAYOUTS = {
+  landscape: {
+    W: 1600, H: 900, nw: 250, nh: 112, fs: 1,
+    pos: { search: [50, 300], paste: [50, 450], parse: [360, 300], people: [670, 300], safe: [980, 300], tailor: [1290, 300],
+           pdf: [1290, 580], write: [980, 580], gmail: [670, 580], you: [360, 580], stop: [980, 100] },
+    wires: [["search","right","parse","left"],["parse","right","people","left"],["people","right","safe","left"],["safe","right","tailor","left"],
+            ["tailor","bottom","pdf","top"],["pdf","left","write","right"],["write","left","gmail","right"],["gmail","left","you","right"]],
+    stopWire: ["safe","top","stop","bottom"], pasteWire: ["paste","right","parse","bottom"],
+    title: [50, 78], legend: true, tag: [800, 842],
+  },
+  portrait: {
+    W: 1080, H: 1920, nw: 580, nh: 140, fs: 1.25,
+    pos: { search: [50, 240], paste: [740, 422], parse: [50, 422], people: [50, 604], safe: [50, 786], tailor: [50, 968],
+           pdf: [50, 1150], write: [50, 1332], gmail: [50, 1514], you: [50, 1696], stop: [740, 786] },
+    wires: [["search","bottom","parse","top"],["parse","bottom","people","top"],["people","bottom","safe","top"],["safe","bottom","tailor","top"],
+            ["tailor","bottom","pdf","top"],["pdf","bottom","write","top"],["write","bottom","gmail","top"],["gmail","bottom","you","top"]],
+    stopWire: ["safe","right","stop","left"], pasteWire: ["paste","left","parse","right"],
+    title: [50, 110], legend: false, tag: [540, 1892],
+  },
+};
+STOP.w = null;
+
+const NS = "http://www.w3.org/2000/svg";
+const el = (n, a = {}, p) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; };
+const svg = document.getElementById("stage");
+const q = new URLSearchParams(location.search);
+const STATIC = q.get("static") === "1";
+const STEP = 1.45, T0 = 0.6, ACTIVE = 0.95, LOOP = 16;
+
+let L, refs, wireRefs, stopRefs, tagRef, paused = false, clock = 0, last = performance.now();
+
+function port(n, side) {
+  const [x, y] = L.pos[n.id]; const w = n.w || L.nw, h = L.nh;
+  if (side === "right")  return { x: x + w, y: y + h / 2, dx: 1, dy: 0 };
+  if (side === "left")   return { x: x,     y: y + h / 2, dx: -1, dy: 0 };
+  if (side === "bottom") return { x: x + w / 2, y: y + h, dx: 0, dy: 1 };
+  return { x: x + w / 2, y: y, dx: 0, dy: -1 };
+}
+function bez(a, b) {
+  const d = Math.hypot(b.x - a.x, b.y - a.y), k = Math.max(30, Math.min(d * 0.45, 150));
+  return `M${a.x},${a.y} C${a.x + a.dx * k},${a.y + a.dy * k} ${b.x + b.dx * k},${b.y + b.dy * k} ${b.x},${b.y}`;
+}
+
+function build(layoutName) {
+  svg.innerHTML = ""; L = LAYOUTS[layoutName]; const s = L.fs;
+  svg.setAttribute("viewBox", `0 0 ${L.W} ${L.H}`);
+  const defs = el("defs", {}, svg);
+  const pat = el("pattern", { id: "dots", width: 28, height: 28, patternUnits: "userSpaceOnUse" }, defs);
+  el("circle", { cx: 2, cy: 2, r: 1.3, fill: "#262b35" }, pat);
+  const glow = el("filter", { id: "glow", x: "-40%", y: "-40%", width: "180%", height: "180%" }, defs);
+  el("feGaussianBlur", { stdDeviation: 8, result: "b" }, glow);
+  const mg = el("feMerge", {}, glow); el("feMergeNode", { in: "b" }, mg); el("feMergeNode", { in: "SourceGraphic" }, mg);
+  el("rect", { width: L.W, height: L.H, fill: "#0e1014" }, svg);
+  el("rect", { width: L.W, height: L.H, fill: "url(#dots)" }, svg);
+
+  // title
+  const t = el("text", { x: L.title[0], y: L.title[1], fill: "#f2f4f8", "font-size": 40 * s, "font-weight": 700 }, svg);
+  t.textContent = "Claude Job Outreach Agent";
+  const t2 = el("text", { x: L.title[0], y: L.title[1] + 38 * s, fill: "#8a92a3", "font-size": 19 * s }, svg);
+  t2.textContent = "AI Series · Part 4 · workflow demo · fictional data";
+
+  const byId = Object.fromEntries([...NODES, STOP, PASTE].map(n => [n.id, n]));
+  const wireLayer = el("g", {}, svg), nodeLayer = el("g", {}, svg);
+
+  // wires
+  wireRefs = L.wires.map(([a, sa, b, sb]) => {
+    const d = bez(port(byId[a], sa), port(byId[b], sb));
+    const base = el("path", { d, fill: "none", stroke: "#343b49", "stroke-width": 3.5 * s }, wireLayer);
+    const run = el("path", { d, fill: "none", stroke: C[byId[a].type], "stroke-width": 4 * s, "stroke-linecap": "round" }, wireLayer);
+    const len = run.getTotalLength(); run.setAttribute("stroke-dasharray", len); run.setAttribute("stroke-dashoffset", len);
+    const dot = el("circle", { r: 8 * s, fill: "#fff", filter: "url(#glow)", opacity: 0 }, wireLayer);
+    for (const [pn, sd] of [[a, sa], [b, sb]]) { const p = port(byId[pn], sd); el("circle", { cx: p.x, cy: p.y, r: 6 * s, fill: "#0e1014", stroke: "#566075", "stroke-width": 2.5 }, wireLayer); }
+    return { run, dot, len };
+  });
+  // side wires (dashed, dim): the refuse branch and the "or paste a link" input
+  for (const x of [{ w: L.stopWire, col: "#7a3a3a", lab: "if refused", lc: "#b86a6a" }, { w: L.pasteWire, col: "#566075", lab: "or", lc: "#8a92a3" }]) {
+    const [a, sa, b, sb] = x.w; const pa = port(byId[a], sa), pb = port(byId[b], sb);
+    el("path", { d: bez(pa, pb), fill: "none", stroke: x.col, "stroke-width": 3 * s, "stroke-dasharray": "9 9" }, wireLayer);
+    for (const [pn, sd] of [[a, sa], [b, sb]]) { const p = port(byId[pn], sd); el("circle", { cx: p.x, cy: p.y, r: 6 * s, fill: "#0e1014", stroke: x.col, "stroke-width": 2.5 }, wireLayer); }
+    const lx = (pa.x + pb.x) / 2, ly = (pa.y + pb.y) / 2, vertical = sa === "top";
+    const lab = el("text", { x: lx + (vertical ? 14 : 0), y: ly + (vertical ? 5 * s : -12 * s), fill: x.lc, "font-size": 15, "text-anchor": vertical ? "start" : "middle" }, wireLayer);
+    lab.textContent = x.lab;
+  }
+
+  // nodes
+  refs = {};
+  const sw = {};
+  for (const n of [...NODES, STOP, PASTE]) {
+    const [x, y] = L.pos[n.id]; const w = (n.id === "stop" || n.id === "paste") && L.legend === false ? 300 : L.nw; n.w = w; const h = L.nh;
+    const col = C[n.type]; const g = el("g", {}, nodeLayer);
+    const halo = el("rect", { x: x - 4, y: y - 4, width: w + 8, height: h + 8, rx: 18, fill: "none", stroke: col, "stroke-width": 3, opacity: 0, filter: "url(#glow)" }, g);
+    el("rect", { x, y, width: w, height: h, rx: 14, fill: "#191c24", stroke: n.id === "stop" ? "#5a2e2e" : "#2e3441", "stroke-width": 2 }, g);
+    el("path", { d: `M${x},${y + 14} a14,14 0 0 1 14,-14 h6 v${h} h-6 a14,14 0 0 1 -14,-14 z`, fill: col, opacity: 0.95 }, g);
+    const icx = x + 44 * s, icy = y + 36 * s;
+    el("circle", { cx: icx, cy: icy, r: 21 * s, fill: col, opacity: 0.18 }, g);
+    const ring = el("circle", { cx: icx, cy: icy, r: 21 * s, fill: "none", stroke: col, "stroke-width": 3, "stroke-linecap": "round", opacity: 0 }, g);
+    const gl = el("text", { x: icx, y: icy + 7 * s, fill: col, "font-size": 20 * s, "text-anchor": "middle", "font-weight": 700 }, g); gl.textContent = n.id === "stop" ? "✕" : GLYPH[n.type];
+    const ti = el("text", { x: x + 78 * s, y: y + 33 * s, fill: "#f2f4f8", "font-size": 19 * s, "font-weight": 650 }, g); ti.textContent = n.title;
+    const su = el("text", { x: x + 78 * s, y: y + 54 * s, fill: "#8a92a3", "font-size": 13 * s }, g); su.textContent = n.sub;
+    let out = null, chk = null;
+    if (n.out) {
+      el("line", { x1: x + 30 * s, y1: y + 70 * s, x2: x + w - 16, y2: y + 70 * s, stroke: "#262b35", "stroke-width": 1.5 }, g);
+      out = el("text", { x: x + 30 * s, y: y + 92 * s, fill: col, "font-size": 14.5 * s, class: "mono", opacity: 0 }, g); out.textContent = n.out;
+      chk = el("g", { opacity: 0 }, g);
+      el("circle", { cx: x + w - 24 * s, cy: y + 24 * s, r: 11 * s, fill: "#1f7a52" }, chk);
+      const ck = el("text", { x: x + w - 24 * s, y: y + 29.5 * s, fill: "#fff", "font-size": 14 * s, "text-anchor": "middle", "font-weight": 800 }, chk); ck.textContent = "✓";
+    }
+    refs[n.id] = { g, halo, ring, out, chk, icx, icy, r: 21 * s };
+    sw[n.id] = g;
+    if (n.id !== "stop") g.setAttribute("opacity", n.id === "paste" ? 0.62 : 0.5);
+  }
+
+  // legend (landscape)
+  if (L.legend) {
+    let ly = 600; const lx = 50;
+    const hd = el("text", { x: lx, y: ly - 18, fill: "#8a92a3", "font-size": 14, "letter-spacing": 1.5 }, svg); hd.textContent = "NODE TYPES";
+    for (const k of ["ai", "connector", "script", "human"]) {
+      el("rect", { x: lx, y: ly, width: 12, height: 12, rx: 3, fill: C[k] }, svg);
+      const tx = el("text", { x: lx + 22, y: ly + 11, fill: "#c3c9d6", "font-size": 15 }, svg); tx.textContent = TYPE_LABEL[k]; ly += 28;
+    }
+  }
+  // closing tag
+  tagRef = el("g", { opacity: 0 }, svg);
+  const tw = 520 * s;
+  el("rect", { x: L.tag[0] - tw / 2, y: L.tag[1] - 26 * s, width: tw, height: 40 * s, rx: 20 * s, fill: "#c792ea", opacity: 0.16 }, tagRef);
+  const tg = el("text", { x: L.tag[0], y: L.tag[1] + 2 * s, fill: "#e4cffb", "font-size": 20 * s, "text-anchor": "middle", "font-weight": 650 }, tagRef);
+  tg.textContent = "Drafts only. You press send.";
+}
+
+function render(t) {
+  t = STATIC ? 14.5 : t % LOOP;
+  const fade = !STATIC && t > LOOP - 0.5 ? (LOOP - t) / 0.5 : 1;
+  NODES.forEach((n, i) => {
+    const r = refs[n.id], st = T0 + i * STEP, dt = t - st;
+    const done = dt >= ACTIVE, active = dt >= 0 && dt < ACTIVE;
+    const isHuman = n.id === "you";
+    r.g.setAttribute("opacity", (dt < 0 ? 0.5 : 1) * (dt < 0 ? 1 : fade));
+    if (dt < 0) r.g.setAttribute("opacity", 0.5 * (STATIC ? 1 : 1));
+    const pulse = 0.45 + 0.4 * Math.sin(t * 5);
+    r.halo.setAttribute("opacity", active ? 0.85 : (isHuman && dt >= 0 ? pulse * 0.9 : 0));
+    r.ring.setAttribute("opacity", active ? 1 : 0);
+    if (active) { const a = (t * 540) % 360, c = 2 * Math.PI * r.r; r.ring.setAttribute("stroke-dasharray", `${c * 0.28} ${c}`); r.ring.setAttribute("transform", `rotate(${a} ${r.icx} ${r.icy})`); }
+    if (r.out) {
+      r.out.setAttribute("opacity", done || (isHuman && dt >= 0.4) ? 1 : 0);
+      if (r.chk) r.chk.setAttribute("opacity", done && !isHuman ? 1 : 0);
+    }
+  });
+  wireRefs.forEach((w, i) => {
+    const st = T0 + i * STEP + ACTIVE, p = Math.max(0, Math.min(1, (t - st) / (STEP - ACTIVE)));
+    w.run.setAttribute("stroke-dashoffset", w.len * (1 - p));
+    if (p > 0 && p < 1) { const pt = w.run.getPointAtLength(w.len * p); w.dot.setAttribute("cx", pt.x); w.dot.setAttribute("cy", pt.y); w.dot.setAttribute("opacity", 1); }
+    else w.dot.setAttribute("opacity", 0);
+  });
+  tagRef.setAttribute("opacity", t > T0 + 8 * STEP + 0.6 ? Math.min(1, (t - (T0 + 8 * STEP + 0.6)) / 0.5) * fade : 0);
+}
+window.setTime = (t) => { paused = true; clock = t; render(t); };
+
+function layoutName() { return q.get("layout") || (innerHeight > innerWidth ? "portrait" : "landscape"); }
+function start() { build(layoutName()); render(clock); }
+addEventListener("resize", start);
+addEventListener("keydown", e => { if (e.code === "Space") { paused = !paused; e.preventDefault(); } });
+addEventListener("click", () => { clock = 0; paused = false; });
+function tick(now) { const dt = (now - last) / 1000; last = now; if (!paused && !STATIC) clock += dt; render(clock); requestAnimationFrame(tick); }
+if (q.get("t")) { clock = parseFloat(q.get("t")); paused = true; }
+start(); requestAnimationFrame(tick);
+</script>
+</body>
+</html>
