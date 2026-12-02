@@ -45,6 +45,7 @@ const LAYOUTS = {
             ["tailor","bottom","pdf","top"],["pdf","left","write","right"],["write","left","gmail","right"],["gmail","left","you","right"]],
     stopWire: ["safe","top","stop","bottom"], pasteWire: ["paste","right","parse","bottom"],
     title: [50, 78], legend: true, tag: [800, 842],
+    note: { x: 795, y: 440, anchor: "middle", lines: ["[ max 4 people per job · alert at 30 credits left ]"] },
   },
   portrait: {
     W: 1080, H: 1920, nw: 580, nh: 140, fs: 1.25,
@@ -54,6 +55,7 @@ const LAYOUTS = {
             ["tailor","bottom","pdf","top"],["pdf","bottom","write","top"],["write","bottom","gmail","top"],["gmail","bottom","you","top"]],
     stopWire: ["safe","right","stop","left"], pasteWire: ["paste","left","parse","right"],
     title: [50, 110], legend: false, tag: [540, 1892],
+    note: { x: 660, y: 640, anchor: "start", lines: ["[ max 4 people per job", "  alert at 30 credits left ]"] },
   },
 };
 STOP.w = null;
@@ -156,6 +158,13 @@ function build(layoutName) {
       el("rect", { x: lx, y: ly, width: 12, height: 12, rx: 3, fill: C[k] }, svg);
       const tx = el("text", { x: lx + 22, y: ly + 11, fill: "#c3c9d6", "font-size": 15 }, svg); tx.textContent = TYPE_LABEL[k]; ly += 28;
     }
+  }
+  // bracket note under the Find People node
+  if (L.note) {
+    L.note.lines.forEach((ln, i) => {
+      const t = el("text", { x: L.note.x, y: L.note.y + i * 22 * s, fill: "#8a92a3", "font-size": 15 * s, "text-anchor": L.note.anchor, class: "mono" }, svg);
+      t.textContent = ln;
+    });
   }
   // closing tag
   tagRef = el("g", { opacity: 0 }, svg);
