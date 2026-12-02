@@ -6,7 +6,7 @@
     "posted": "2026-11-27",
     "link": "https://example.com/job"
   },
-  "note": "FICTIONAL example of the hand-off file the People Scout writes. Real runs stay in output/ (git-ignored).",
+  "note": "FICTIONAL example of the hand-off file the People Scout writes. Real runs stay in output/ (git-ignored). linkedin_url is filled by the linkedin-kit agent from RocketReach search (free).",
   "people": [
     {
       "rank": 1,
@@ -19,7 +19,8 @@
       "source": "Google snippet of a public LinkedIn profile (no LinkedIn login)",
       "verified": false,
       "email": null,
-      "status": "to_enrich"
+      "status": "to_enrich",
+      "linkedin_url": null
     },
     {
       "rank": 2,
@@ -32,7 +33,8 @@
       "source": "Google snippet of a public LinkedIn profile (no LinkedIn login)",
       "verified": false,
       "email": null,
-      "status": "to_enrich"
+      "status": "to_enrich",
+      "linkedin_url": null
     }
   ]
 }

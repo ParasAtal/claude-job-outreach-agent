@@ -39,6 +39,8 @@ Inside Claude Code:
 3. Confirm the people it finds, then read every draft in `output/<company>-<role>/`.
 4. Attach `resume.pdf`, send it yourself, then run `python3 scripts/tracker.py status <email> sent`.
 
+LinkedIn instead of email: `/linkedin-kit <job folder>` writes connection notes (with a short resume link) and after-accept messages; you send them by hand. See [docs/LINKEDIN_MODE.md](docs/LINKEDIN_MODE.md).
+
 Other commands: `/match-jobs` (resume only: it works out what to search, finds fresh jobs, and says who to mail), `/find-jobs <title | years | city or remote>` (search only), `/find-people <company> <role>`, `/tailor-resume <job>`, `/draft-email <person | role>`, `/review`.
 
 No Claude Code? Run the same workflow in the Claude app or claude.ai: see [docs/CLAUDE_APP_PATH.md](docs/CLAUDE_APP_PATH.md) (paste-in instructions in [docs/app-project-instructions.md](docs/app-project-instructions.md), plus a tracker sheet template). The app path has no slash commands or scripts, so the daily cap and duplicate check depend on your tracker sheet.
@@ -59,7 +61,8 @@ CLAUDE.md                 rules the agent follows (read this: it is the whole sa
 .claude/commands/         /outreach, /find-jobs, /find-people, /tailor-resume, /draft-email, /review
 profile/                  your resume + preferences (git-ignored: stays on your machine)
 templates/                intern / fresher / referral email templates
-`.claude/agents/`         people-scout (names via Google) and email-finder (emails via Apollo)
+`.claude/agents/`         people-scout (names via Google), email-finder (work emails), linkedin-kit (LinkedIn notes)
+scripts/linkedin_note.py  checks a connection note (length, leftover placeholders, raw links)
 scripts/contacts.py       saved emails, so a credit is never spent twice (contacts.csv, git-ignored)
 scripts/tracker.py        daily cap + duplicate check + log (tracker.csv, git-ignored)
 scripts/render_resume.py  Markdown resume to PDF (no dependencies)

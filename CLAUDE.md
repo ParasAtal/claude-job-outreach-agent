@@ -26,6 +26,11 @@ You help the user find real people to email about a job opening, tailor their re
 - **Credits (paid plans):** revealing an email costs 1 credit per person. Tell the user the cost and wait for a yes before every enrichment. Check `apollo_usage_stats_credit_usage_stats` first.
 - Gmail drafts: use `create_draft`. Attaching a PDF needs the file as base64 inside the call, which is impractical for a resume, so tell the user to attach `resume.pdf` themselves.
 
+## LinkedIn mode (no email, or the user prefers it)
+- Run the `linkedin-kit` agent (`/linkedin-kit <job folder>`). It gets profile links from RocketReach `person_search` (free), shortens the user's Google Drive resume link, and writes a connection note (checked with `scripts/linkedin_note.py`) plus an after-accept message per person.
+- **Never operate LinkedIn** (no browsing, connecting, messaging, searching or scraping, with any tool). The user sends every request by hand, at most 5 a day (`scripts/tracker.py` enforces it).
+- A connection request cannot carry a file: only a short shortened link in the note. Never put the user's phone number in a publicly shared resume.
+
 ## Who to contact (in this order)
 1. Engineering manager or team lead of the hiring team.
 2. Technical recruiter or campus recruiter / talent acquisition.
