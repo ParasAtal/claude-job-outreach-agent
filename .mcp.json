@@ -8,6 +8,10 @@
       "type": "http",
       "url": "https://mcp.indeed.com/claude/mcp"
     },
+    "rocketreach": {
+      "type": "http",
+      "url": "https://mcp.rocketreach.co/mcp"
+    },
     "gmail": {
       "type": "http",
       "url": "https://gmailmcp.googleapis.com/mcp/v1"

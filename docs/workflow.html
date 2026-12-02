@@ -25,7 +25,7 @@ const GLYPH = { trigger: "▶", ai: "✦", connector: "⇄", script: "{ }", huma
 const NODES = [
   { id: "search", type: "connector", title: "Search jobs",     sub: "Indeed: title, years, city",    out: "9 found · 4 match you" },
   { id: "parse",  type: "ai",        title: "Job Parser",      sub: "Claude reads the job",          out: "5 skills · Hyderabad" },
-  { id: "people", type: "connector", title: "Find People",     sub: "Google names, Apollo emails",   out: "4 names · 3 emails" },
+  { id: "people", type: "connector", title: "Find People",     sub: "Google names, email lookup",     out: "4 names · 3 emails" },
   { id: "safe",   type: "script",    title: "Safety Check",    sub: "tracker.py: cap + duplicates",  out: "OK · 3 / 15 today" },
   { id: "tailor", type: "ai",        title: "Resume Tailor",   sub: "Claude: truthful rewrite",      out: "6 bullets · 2 gaps" },
   { id: "pdf",    type: "script",    title: "Render PDF",      sub: "render_resume.py",              out: "resume.pdf ready" },

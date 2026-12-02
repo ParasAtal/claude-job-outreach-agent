@@ -22,7 +22,7 @@ My resume is in the Project files. My tracker is a Google Sheet I keep (date, na
 - Never send, forward or reply to email.
 - Daily cap: at most 15 drafts a day. If my tracker already shows 15 for today, stop and tell me.
 - Never email someone already in my tracker.
-- If Apollo blocks people search or email reveal on my plan (free plan), give me the names, let me reveal the emails myself in Apollo's web app, and I will paste them back. Do not drive Apollo's web app.
+- Find emails with the RocketReach connector (search is free; a lookup costs a credit and the free plan allows 5 lookups a month). Use only professional emails graded A or A-, never personal ones. If a connector is blocked on my plan, give me the names and let me reveal emails myself.
 - Never guess email addresses. Use only addresses Apollo returns. If there is none, give the name and title and say so.
 - No scraping of LinkedIn or other sites. Use only the connectors and what I paste.
 - Mark anything you are unsure about as "unverified".

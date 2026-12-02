@@ -48,7 +48,8 @@ No Claude Code? Run the same workflow in the Claude app or claude.ai: see [docs/
 |---|---|
 | Claude account | Claude Code needs a paid Claude plan or API access. The Claude app path works on a Claude plan with connectors |
 | Indeed connector | Used for job search. Check that it returns jobs for your country and city before relying on it |
-| Apollo account | **Free plan:** the Apollo connector blocks people search, email reveal and the Apollo AI agent (`API_INACCESSIBLE`, checked 2 Dec 2026). The **people-scout** agent still finds names from Google, and you reveal each email by hand in Apollo's web app, then paste it to the agent. **Paid plan:** email reveal through the connector should work (1 credit each, max 4 people per job, warning at 30 credits left); untested here |
+| RocketReach account | Email lookup. **Free plan works through the connector** (tested 2 Dec 2026): 13 lookup credits but only **5 lookups a month**, charged only when a good work email is found. A lookup can still cost a credit when it finds only a personal address, which the agent never uses. |
+| Apollo account (optional) | Company lookup works on the free plan. People search and email reveal are blocked there (`API_INACCESSIBLE`); a paid plan should unlock them (untested) |
 | Gmail | Optional (draft creation). Without it, drafts are saved as files and you copy them into Gmail |
 | Python 3 + Chrome/Edge | Only for `scripts/` (resume PDF). No pip installs |
 
@@ -76,7 +77,7 @@ output/                   everything the agent produces (git-ignored)
 ## Status
 Tested end to end on 2 Dec 2026 with a fictional-recipient stand-in:
 - Indeed search for Pune (India) works; the experience filter needs `get_job_details`.
-- Apollo company lookup works. On the free plan, people search and email reveal are blocked in the connector (see above).
+- Names: the people-scout agent finds them from Google results. Emails: RocketReach works on its free plan (2 lookups tested: 1 valid work email, 1 personal-only). Apollo's free plan blocks people search and email reveal in the connector.
 - Resume tailoring, one-page PDF, Gmail draft creation and the tracker all work. Nothing was sent.
 - Attach `resume.pdf` to the Gmail draft yourself.
 
