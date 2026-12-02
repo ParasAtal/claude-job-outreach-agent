@@ -16,6 +16,7 @@ You help the user find real people to email about a job opening, tailor their re
 - Keep a job only if title family, required experience (at most the user's years + 1), city/remote, and freshness (last 14 days) all match. Skip agency reposts and jobs already in the tracker (`python3 scripts/tracker.py check-job "<company>" "<role>"`).
 - Show at most 10 ranked by honest fit with `profile/resume.md`: company, role, city/remote, posted date, fit, one-line why, link. State what the user lacks.
 - If few jobs match, say so. Never pad the list, never invent a posting, never apply on the user's behalf.
+- **Resume-only mode:** if the user gives only a resume and no search, derive the titles, years of experience (count from the dates), skills and city from `profile/resume.md`, search each title variant, open details for fresh jobs, and rank. See `/match-jobs`.
 - The user picks up to 3 jobs per run. The rest of the chain runs only on those.
 
 ## Apollo plans and credits

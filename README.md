@@ -39,7 +39,7 @@ Inside Claude Code:
 3. Confirm the people it finds, then read every draft in `output/<company>-<role>/`.
 4. Attach `resume.pdf`, send it yourself, then run `python3 scripts/tracker.py status <email> sent`.
 
-Other commands: `/find-jobs <title | years | city or remote>` (search only), `/find-people <company> <role>`, `/tailor-resume <job>`, `/draft-email <person | role>`, `/review`.
+Other commands: `/match-jobs` (resume only: it works out what to search, finds fresh jobs, and says who to mail), `/find-jobs <title | years | city or remote>` (search only), `/find-people <company> <role>`, `/tailor-resume <job>`, `/draft-email <person | role>`, `/review`.
 
 No Claude Code? Run the same workflow in the Claude app or claude.ai: see [docs/CLAUDE_APP_PATH.md](docs/CLAUDE_APP_PATH.md) (paste-in instructions in [docs/app-project-instructions.md](docs/app-project-instructions.md), plus a tracker sheet template). The app path has no slash commands or scripts, so the daily cap and duplicate check depend on your tracker sheet.
 
