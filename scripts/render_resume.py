@@ -13,7 +13,7 @@ from pathlib import Path
 
 CSS = """
 @page { size: A4; margin: 14mm 15mm; }
-body { font-family: -apple-system, 'Helvetica Neue', Arial, sans-serif; font-size: 10.2pt; line-height: 1.38; color: #111; }
+body { font-family: -apple-system, 'Helvetica Neue', Arial, sans-serif; font-size: %(fs)spt; line-height: 1.38; color: #111; }
 h1 { font-size: 20pt; margin: 0 0 2px; letter-spacing: .3px; }
 h2 { font-size: 11pt; text-transform: uppercase; letter-spacing: 1px; border-bottom: 1px solid #333; margin: 13px 0 5px; padding-bottom: 2px; }
 h3 { font-size: 10.4pt; margin: 8px 0 2px; }
@@ -74,20 +74,31 @@ def main():
     src = Path(sys.argv[1])
     if not src.exists():
         sys.exit(f"Not found: {src}")
-    page = f"<!doctype html><html><head><meta charset='utf-8'><title>{html.escape(src.parent.name)} resume</title><style>{CSS}</style></head><body>{to_html(src.read_text())}</body></html>"
+    body = to_html(src.read_text())
     h = src.with_suffix(".html")
-    h.write_text(page)
     pdf = src.with_suffix(".pdf")
+
+    def write_html(fs):
+        css = CSS.replace("%(fs)s", str(fs)).replace("margin: 2px 0; }", "margin: 2px 0; }")
+        h.write_text(f"<!doctype html><html><head><meta charset='utf-8'><title>{html.escape(src.parent.name)} resume</title><style>{css}</style></head><body>{body}</body></html>")
+
     b = find_browser()
     if not b:
+        write_html(10.2)
         print(f"Wrote {h}. No Chrome/Chromium/Edge found: open it and Print -> Save as PDF.")
         return
-    r = subprocess.run([b, "--headless", "--disable-gpu", "--no-pdf-header-footer", f"--print-to-pdf={pdf}", h.resolve().as_uri()],
-                       capture_output=True, text=True, timeout=90)
-    if pdf.exists():
-        print(f"Wrote {pdf}")
-    else:
-        print(f"PDF step failed ({r.stderr.strip()[:200]}). Open {h} and Print -> Save as PDF.")
+    # Try to fit one page: shrink the font a little at a time (10.2 -> 8.6 pt). Longer resumes stay at 2 pages.
+    for fs in (10.2, 9.8, 9.4, 9.0, 8.6):
+        write_html(fs)
+        r = subprocess.run([b, "--headless", "--disable-gpu", "--no-pdf-header-footer", f"--print-to-pdf={pdf}", h.resolve().as_uri()],
+                           capture_output=True, text=True, timeout=90)
+        if not pdf.exists():
+            print(f"PDF step failed ({r.stderr.strip()[:200]}). Open {h} and Print -> Save as PDF.")
+            return
+        pages = len(re.findall(rb"/Type\s*/Page[^s]", pdf.read_bytes()))
+        if pages <= 1:
+            break
+    print(f"Wrote {pdf} ({pages} page{'s' if pages != 1 else ''}, {fs} pt)")
 
 
 if __name__ == "__main__":

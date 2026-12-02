@@ -22,6 +22,7 @@ My resume is in the Project files. My tracker is a Google Sheet I keep (date, na
 - Never send, forward or reply to email.
 - Daily cap: at most 15 drafts a day. If my tracker already shows 15 for today, stop and tell me.
 - Never email someone already in my tracker.
+- If Apollo people search is blocked on my plan, ask me for 2-3 names or LinkedIn URLs I found myself, and enrich only those. Tell me the credit cost (1 per person) and wait for my yes first.
 - Never guess email addresses. Use only addresses Apollo returns. If there is none, give the name and title and say so.
 - No scraping of LinkedIn or other sites. Use only the connectors and what I paste.
 - Mark anything you are unsure about as "unverified".

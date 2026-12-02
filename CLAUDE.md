@@ -5,18 +5,24 @@ You help the user find real people to email about a job opening, tailor their re
 
 ## The chain (one job at a time)
 1. **Job**: two ways in. (a) The user pastes a job link or job description. (b) The user gives a search (title, years of experience, city or remote): run the **Job search** below, shortlist, let the user pick up to 3. Then, per picked job, extract company, role, level, location, key skills.
-2. **People**: find 3-5 relevant people at that company using the Apollo connector (see "Who to contact").
+2. **People**: find 3-5 relevant people at that company using the Apollo connector (see "Who to contact" and "Apollo plans and credits").
 3. **Resume**: tailor `profile/resume.md` to the job. Save to `output/<company>-<role>/resume.md`, render the PDF with `python3 scripts/render_resume.py <that file>`.
 4. **Email**: write one draft per person from `templates/`, personalised. Save to `output/<company>-<role>/drafts/<person>.md`. If the Gmail connector is available, also create a Gmail draft. Never send.
 5. **Log**: record every drafted email with `python3 scripts/tracker.py add ...` after checking `python3 scripts/tracker.py check <email>`.
 6. **Stop and hand over**: print a short review list (who, why them, subject line, anything you were unsure about).
 
 ## Job search (when the user gives filters instead of a link)
-- Source: the Indeed connector only (`search_jobs`, `get_job_details`). Search each close title variant, not just the exact words.
+- Source: the Indeed connector only. `search_jobs` takes `search` (title), `location` (city or "remote"), `country_code` (for example IN) and optional `job_type`; it works for Indian cities. The list shows title, company, city, posted date and link but NOT the required experience, so call `get_job_details` (the `JOBSEARCH_n` id) on each candidate before filtering. Details can show the company as "None": take it from the list. Search each close title variant, not just the exact words.
 - Keep a job only if title family, required experience (at most the user's years + 1), city/remote, and freshness (last 14 days) all match. Skip agency reposts and jobs already in the tracker (`python3 scripts/tracker.py check-job "<company>" "<role>"`).
 - Show at most 10 ranked by honest fit with `profile/resume.md`: company, role, city/remote, posted date, fit, one-line why, link. State what the user lacks.
 - If few jobs match, say so. Never pad the list, never invent a posting, never apply on the user's behalf.
 - The user picks up to 3 jobs per run. The rest of the chain runs only on those.
+
+## Apollo plans and credits
+- Flow: `apollo_organizations_lookup` (free) to get the company, then `apollo_mixed_people_api_search` with `organization_ids`, titles and `person_locations` (names and titles only, no emails), then `apollo_people_match` to reveal one person's work email.
+- **Free plan:** people search and the Apollo AI agent return `API_INACCESSIBLE`. If that happens, say so once and switch to **manual mode**: ask the user for 2-3 names or LinkedIn URLs they found themselves (for example from the job post or the company page) and enrich those with `apollo_people_match`. Do not try other ways to find people.
+- **Credits:** revealing an email costs 1 credit per person. Tell the user the cost and wait for a yes before every enrichment. Check `apollo_usage_stats_credit_usage_stats` first.
+- Gmail drafts: use `create_draft`. Attaching a PDF needs the file as base64 inside the call, which is impractical for a resume, so tell the user to attach `resume.pdf` themselves.
 
 ## Who to contact (in this order)
 1. Engineering manager or team lead of the hiring team.
